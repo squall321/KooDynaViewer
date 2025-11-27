@@ -1,0 +1,38 @@
+[package]
+name = "koodyna-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "WASM bindings for KooDynaViewer"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+koodyna-core = { path = "../koodyna-core" }
+koodyna-parser = { path = "../koodyna-parser" }
+koodyna-render = { path = "../koodyna-render" }
+wasm-bindgen = { workspace = true }
+wasm-bindgen-futures = "0.4"
+js-sys = { workspace = true }
+web-sys = { workspace = true, features = [
+    "console",
+    "Window",
+    "Document",
+    "Performance",
+] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+console_error_panic_hook = { version = "0.1", optional = true }
+
+[dev-dependencies]
+wasm-bindgen-test = "0.3"
+
+[features]
+default = ["console_error_panic_hook"]
+
+[profile.release]
+opt-level = "s"
+lto = true

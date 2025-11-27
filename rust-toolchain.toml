@@ -1,0 +1,7 @@
+# Pin Rust version to 1.81 for WASM builds
+# Rust 1.82+ enables reference-types by default, causing externref table issues
+# in browsers. See: https://github.com/wasm-bindgen/wasm-bindgen/issues/4227
+
+[toolchain]
+channel = "1.81"
+targets = ["wasm32-unknown-unknown"]

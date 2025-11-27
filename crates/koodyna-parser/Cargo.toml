@@ -1,0 +1,23 @@
+[package]
+name = "koodyna-parser"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "LS-DYNA file parsers (d3plot, binout) for KooDynaViewer"
+
+[dependencies]
+koodyna-core = { path = "../koodyna-core" }
+byteorder = { workspace = true }
+memmap2 = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+serde = { workspace = true }
+
+[dev-dependencies]
+criterion = { workspace = true }
+tempfile = "3.10"
+
+[[bench]]
+name = "parser_benchmark"
+harness = false

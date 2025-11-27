@@ -1,0 +1,118 @@
+Bootstrap: docker
+From: ubuntu:22.04
+
+%labels
+    Author KooPark
+    Version 0.1.0
+    Description KooDynaViewer development environment
+
+%post
+    # Prevent interactive prompts
+    export DEBIAN_FRONTEND=noninteractive
+    export TZ=UTC
+
+    # Update and install base dependencies
+    apt-get update && apt-get install -y \
+        build-essential \
+        cmake \
+        git \
+        curl \
+        wget \
+        pkg-config \
+        ca-certificates \
+        gnupg \
+        lsb-release \
+        software-properties-common \
+        libvulkan-dev \
+        vulkan-tools \
+        mesa-vulkan-drivers \
+        libwebkit2gtk-4.1-dev \
+        librsvg2-dev \
+        patchelf \
+        libgtk-3-dev \
+        libayatana-appindicator3-dev \
+        binaryen \
+        libxcb1-dev \
+        libxrandr-dev \
+        libxi-dev \
+        libxcursor-dev \
+        libxdamage-dev \
+        libxinerama-dev \
+        mingw-w64 \
+        unzip \
+        jq
+
+    # Install Node.js 20 LTS
+    curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+    apt-get install -y nodejs
+
+    # Install pnpm
+    npm install -g pnpm@9
+
+    # Clean up
+    apt-get clean
+    rm -rf /var/lib/apt/lists/*
+
+    # Install Rust
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable
+    . "$HOME/.cargo/env"
+
+    # Add Rust targets for cross-compilation
+    rustup target add x86_64-pc-windows-gnu
+    rustup target add wasm32-unknown-unknown
+    rustup target add aarch64-unknown-linux-gnu
+
+    # Install wasm-pack
+    cargo install wasm-pack
+
+    # Install Tauri CLI
+    cargo install tauri-cli
+
+    # Install trunk (WASM development server)
+    cargo install trunk
+
+    # Configure cargo for Windows cross-compilation
+    mkdir -p /root/.cargo
+    cat >> /root/.cargo/config.toml << 'EOF'
+[target.x86_64-pc-windows-gnu]
+linker = "x86_64-w64-mingw32-gcc"
+ar = "x86_64-w64-mingw32-ar"
+EOF
+
+%environment
+    export PATH="/root/.cargo/bin:$PATH"
+    export CARGO_HOME="/root/.cargo"
+    export RUSTUP_HOME="/root/.rustup"
+    export PKG_CONFIG_PATH="/usr/lib/x86_64-linux-gnu/pkgconfig:$PKG_CONFIG_PATH"
+
+%runscript
+    echo "KooDynaViewer Development Environment"
+    echo "======================================"
+    echo ""
+    echo "Available tools:"
+    echo "  - Rust: $(rustc --version)"
+    echo "  - Cargo: $(cargo --version)"
+    echo "  - Node.js: $(node --version)"
+    echo "  - pnpm: $(pnpm --version)"
+    echo "  - wasm-pack: $(wasm-pack --version)"
+    echo ""
+    echo "Targets:"
+    echo "  - Linux (native)"
+    echo "  - Windows (x86_64-pc-windows-gnu)"
+    echo "  - WASM (wasm32-unknown-unknown)"
+    echo ""
+    echo "Usage:"
+    echo "  apptainer exec koodyna.sif cargo build"
+    echo "  apptainer exec koodyna.sif pnpm install"
+    echo "  apptainer exec koodyna.sif pnpm dev:web"
+    echo ""
+    exec /bin/bash "$@"
+
+%test
+    echo "Testing KooDynaViewer container..."
+    rustc --version
+    cargo --version
+    node --version
+    pnpm --version
+    wasm-pack --version
+    echo "All tests passed!"

@@ -1,0 +1,18 @@
+[package]
+name = "koodyna-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "High-performance rendering engine using wgpu for KooDynaViewer"
+
+[dependencies]
+koodyna-core = { path = "../koodyna-core" }
+wgpu = { workspace = true }
+bytemuck = { workspace = true }
+glam = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+criterion = { workspace = true }

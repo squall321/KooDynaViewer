@@ -1,0 +1,21 @@
+[package]
+name = "koodyna-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Core data structures and algorithms for KooDynaViewer"
+
+[dependencies]
+glam = { workspace = true }
+bytemuck = { workspace = true }
+thiserror = { workspace = true }
+rayon = { workspace = true }
+serde = { workspace = true }
+
+[dev-dependencies]
+criterion = { workspace = true }
+
+[[bench]]
+name = "mesh_benchmark"
+harness = false
